@@ -1,0 +1,23 @@
+kafka/
+  infra/
+    docker-compose.kafka.yml
+    Dockerfile.kafka
+    Dockerfile.zookeeper
+  docker-volume/
+    kafka/
+    zookeeper/
+  init/
+    init-topics.sh
+  jmx-exporter/
+    kafka-2_0_0.yml
+  scripts/
+    test_health.sh
+  .env.example
+  Makefile
+  Jenkinsfile
+  docs/
+    README.md
+    requirements.md
+    design-intent.md
+    diagrams/
+

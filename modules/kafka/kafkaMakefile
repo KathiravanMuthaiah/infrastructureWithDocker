@@ -1,0 +1,60 @@
+# supportKafkaMakefile
+# Kafka Topics Management
+
+NETWORK=bankingnet
+KAFKA_IMAGE=bitnamilegacy/kafka:3.4
+
+# The bootstrap server address (inside the Docker network)
+BOOTSTRAP_SERVER=kafka-bank:9092
+
+# Default topic configs
+REPLICATION_FACTOR=1
+PARTITIONS=3
+
+# List of topics to manage
+TOPICS=transaction_events metrics.service_health metrics.db_health metrics.kafka_health
+
+
+.PHONY: list-topics create-topics describe-topics delete-topics
+
+# Create all topics
+create-topics: list-topics
+	@echo "Creating topics..."
+	@for topic in $(TOPICS); do \
+		docker run --rm --network $(NETWORK) $(KAFKA_IMAGE) kafka-topics.sh \
+			--create \
+			--if-not-exists \
+			--bootstrap-server $(BOOTSTRAP_SERVER) \
+			--replication-factor $(REPLICATION_FACTOR) \
+			--partitions $(PARTITIONS) \
+			--topic $$topic ; \
+	done
+	@echo "All topics created."
+
+# List all topics
+list-topics:
+	@docker run --rm --network $(NETWORK) $(KAFKA_IMAGE) kafka-topics.sh \
+		--list \
+		--bootstrap-server $(BOOTSTRAP_SERVER)
+
+# Describe all topics
+describe-topics:
+	@for topic in $(TOPICS); do \
+		docker run --rm --network $(NETWORK) $(KAFKA_IMAGE) kafka-topics.sh \
+			--describe \
+			--bootstrap-server $(BOOTSTRAP_SERVER) \
+			--topic $$topic ; \
+	done
+
+# Delete all topics (careful!)
+delete-topics: list-topics
+	@echo "Deleting topics..."
+	@for topic in $(TOPICS); do \
+		docker run --rm --network $(NETWORK) $(KAFKA_IMAGE) kafka-topics.sh \
+			--delete \
+			--if-exists \
+			--bootstrap-server $(BOOTSTRAP_SERVER) \
+			--topic $$topic ; \
+	done
+	@echo "All topics deleted."
+

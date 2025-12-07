@@ -1,0 +1,73 @@
+
+
+services:
+  zookeeper-bank:
+    build:
+      context: .
+      dockerfile: Dockerfile.zookeeper
+    image: zookeeper-bank
+    container_name: zookeeper-bank
+ #   restart: unless-stopped
+ #   user: "1001:1001"
+    ports:
+      - "${ZOOKEEPER_CLIENT_PORT}:2181"
+    env_file:
+      - .env
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+    volumes:
+      - ./docker-volume/zookeeper/data:/bitnami/zookeeper
+    extra_hosts:
+      - "host.docker.internal:172.17.0.1"
+    healthcheck:
+      test: ["CMD-SHELL", "exit 0"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - bankingnet
+
+  kafka-bank:
+    build:
+      context: .
+      dockerfile: Dockerfile.kafka
+    image: kafka-bank
+    container_name: kafka-bank
+#    restart: unless-stopped
+#    user: "1001:1001"
+    depends_on:
+      - zookeeper-bank
+    ports:
+      - "${KAFKA_LISTENER_PORT}:${KAFKA_LISTENER_PORT}"
+      - 9094:9094
+      - "${KAFKA_JMX_PORT}:${KAFKA_JMX_PORT}"  # for JMX_exporter
+    env_file:
+      - .env
+    environment:
+      - KAFKA_BROKER_ID=1
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-bank:2181
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,EXTERNAL://0.0.0.0:9094
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka-bank:9092,EXTERNAL://localhost:9094
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=false
+      - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_JMX_PORT=${KAFKA_JMX_PORT}
+      - KAFKA_OPTS=-javaagent:/jmx_exporter/jmx_prometheus_javaagent-0.18.0.jar=${KAFKA_JMX_PORT}:/jmx_exporter/kafka-2_0_0.yml
+    volumes:
+      - ./docker-volume/kafka/data:/bitnami/kafka
+    extra_hosts:
+      - "host.docker.internal:172.17.0.1"
+    healthcheck:
+      test: ["CMD-SHELL", "exit 0"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - bankingnet
+
+networks:
+  bankingnet:
+    external: true
+
