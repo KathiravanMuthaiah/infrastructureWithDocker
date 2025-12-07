@@ -1,0 +1,15 @@
+postgres/
+  docs/
+    README.md
+    requirements.md
+    design-intent.md
+    diagrams/
+  infra/
+    docker-compose.yml
+  docker-volume/
+    data/
+  scripts/
+    test_health.sh
+  .env.example
+  Makefile
+  Jenkinsfile

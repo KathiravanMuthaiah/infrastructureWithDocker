@@ -1,0 +1,39 @@
+# Byte-compiled / cached
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Virtual environments
+.venv/
+env/
+venv/
+
+# IDE/editor folders
+.vscode/
+.idea/
+
+# Logs and dumps
+*.log
+*.out
+*.pid
+
+# Environment variables
+.env
+.env.*
+
+# Test / coverage
+.coverage
+.tox/
+pytest_cache/
+
+# OS-generated
+.DS_Store
+Thumbs.db
+
+# Docker volumes / runtime
+docker-volume/
+*.pid
+
